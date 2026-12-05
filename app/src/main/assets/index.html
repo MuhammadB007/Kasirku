@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E7C7B">
+<title>KasirKu POS</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF1F0;--ink:#10242A;--mut:#5E7478;--card:#fff;--pri:#0E7C7B;--pri2:#0A5C5B;--acc:#FFB020;--line:#D9E2E0;--bad:#C2410C;--ok:#15803D;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root{--bg:#0C1A1E;--ink:#E7F0EE;--mut:#8FA8AA;--card:#14282D;--line:#223A40;--pri:#2BB3B1;--pri2:#1B8E8C}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px}
+button,input,select{font:inherit;color:inherit}
+button{border:0;cursor:pointer}
+header{display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 8px}
+header b{font-size:18px;font-weight:800}header small{display:block;color:var(--mut);font-size:12px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:13px}
+main{padding:4px 16px 150px;max-width:720px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+h2{font-size:20px;margin:8px 0 12px;font-weight:800}h3{font-size:15px;margin:0 0 8px}
+.row{display:flex;gap:8px;align-items:center}.sp{justify-content:space-between}.mut{color:var(--mut);font-size:13px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
+.chips button{white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 14px}
+.chips button.on,.seg button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+input,select{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.prod{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;min-height:112px;display:flex;flex-direction:column;gap:2px}
+.prod:active{transform:scale(.97)}.prod .e{font-size:28px}.prod b{font-size:14px}.prod .pr{color:var(--pri);font-weight:800;margin-top:auto}
+.bdg{position:absolute;top:8px;right:8px;background:var(--acc);color:#10242A;border-radius:99px;min-width:24px;height:24px;display:grid;place-items:center;font-weight:800;font-size:12px;padding:0 6px}
+.btn{background:var(--pri);color:#fff;border-radius:14px;padding:14px 16px;font-weight:800;width:100%}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.r{background:var(--bad)}
+.seg{display:flex;gap:6px;margin-bottom:10px}.seg button{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:8px;background:rgba(16,36,42,.92);backdrop-filter:blur(14px);border-radius:99px;box-shadow:0 10px 30px rgba(0,0,0,.28);z-index:20}
+.dock button{background:none;color:#9DB6B8;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 14px;border-radius:99px;font-size:11px}
+.dock button.on{background:var(--pri);color:#fff}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fab{position:fixed;right:18px;bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--acc);color:#10242A;border-radius:99px;height:58px;min-width:58px;padding:0 20px;display:flex;align-items:center;gap:8px;font-weight:800;box-shadow:0 10px 24px rgba(255,176,32,.45);z-index:19}
+.ov{position:fixed;inset:0;background:rgba(5,15,18,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:90%;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.qty{display:flex;align-items:center;gap:10px}.qty button{width:32px;height:32px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-weight:800}
+.big{font-size:26px;font-weight:800}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.stats .card{margin:0}
+.tg{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:#10242A;color:#fff;padding:10px 16px;border-radius:99px;z-index:99;font-size:13px}
+.up{color:var(--ok)}.dn{color:var(--bad)}.bar{fill:var(--pri)}.bar2{fill:var(--acc)}.lbl{fill:var(--mut);font-size:9px}
+.rcp{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#fff;color:#000;padding:14px;border-radius:12px;line-height:1.5}
+.rcp hr{border:0;border-top:1px dashed #000;margin:6px 0}.rcp .l{display:flex;justify-content:space-between;gap:8px}
+.lg{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px;max-width:420px;margin:auto}
+.lg h1{font-size:34px;margin:0 0 4px;font-weight:800}
+#prt{display:none}
+@media print{body>*:not(#prt){display:none!important}#prt{display:block!important;width:58mm;margin:0}#prt .rcp{padding:0;font-size:11px}@page{margin:2mm}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="prt"></div>
+<script>
+const $=s=>document.querySelector(s);
+const rp=n=>(n<0?'-':'')+'Rp'+Math.round(Math.abs(n)).toLocaleString('id-ID');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ds=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const MN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const EM={Minuman:'🥤',Makanan:'🍜',Snack:'🍪',Lainnya:'📦'};
+const IC={kasir:'<path d="M3 4h2l2 11h11l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/>',produk:'<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',laporan:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',cash:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',akun:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
+const LBL={kasir:'Kasir',produk:'Produk',laporan:'Laporan',cash:'Cash Flow',akun:'Akun'};
+
+function seed(){
+ const P=[['Kopi Susu','Minuman',18000,40],['Es Teh Manis','Minuman',6000,60],['Air Mineral','Minuman',4000,80],['Jus Jeruk','Minuman',12000,30],['Nasi Goreng','Makanan',22000,30],['Mie Ayam','Makanan',18000,30],['Soto Ayam','Makanan',20000,25],['Roti Bakar','Makanan',14000,20],['Keripik Singkong','Snack',8000,50],['Pisang Goreng','Snack',10000,30],['Brownies','Snack',15000,20],['Tisu','Lainnya',5000,40]].map((x,i)=>({id:i+1,n:x[0],c:x[1],p:x[2],s:x[3]}));
+ const tx=[],cf=[],now=Date.now();
+ for(let i=0;i<260;i++){const d=new Date(now-Math.random()*170*864e5);d.setHours(8+Math.floor(Math.random()*13),Math.floor(Math.random()*60));
+  const it=[];for(let k=0;k<1+Math.floor(Math.random()*3);k++){const p=P[Math.floor(Math.random()*P.length)];it.push({id:p.id,n:p.n,p:p.p,q:1+Math.floor(Math.random()*3)})}
+  const total=it.reduce((a,x)=>a+x.p*x.q,0),m=Math.random()<.6?'cash':'qris';
+  tx.push({id:d.getTime()+i,t:d.getTime(),items:it,total,method:m,paid:total,change:0,user:'Kasir 1'})}
+ tx.sort((a,b)=>a.t-b.t);
+ const n=new Date();for(let m=0;m<6;m++){const d=new Date(n.getFullYear(),n.getMonth()-m,5).getTime();
+  cf.push({id:d+1,t:d,type:'out',note:'Bahan baku',amt:2500000},{id:d+2,t:d-4*864e5,type:'out',note:'Sewa tempat',amt:1500000});if(m==4)cf.push({id:d+3,t:d,type:'in',note:'Tambahan modal',amt:3000000})}
+ return{users:[{u:'admin',p:'admin123',role:'admin',name:'Admin'},{u:'kasir',p:'kasir123',role:'kasir',name:'Kasir 1'}],products:P,tx,cf,set:{name:'Warung KasirKu',addr:'Jl. Raya Darmo No. 10, Surabaya',foot:'Terima kasih, selamat datang kembali!',qris:''}}}
+function load(){try{const x=JSON.parse(localStorage.getItem('kasirku'));if(x&&x.users)return x}catch(e){}return seed()}
+function save(){try{localStorage.setItem('kasirku',JSON.stringify(db))}catch(e){toast('Penyimpanan penuh')}}
+let db=load(),me=null,tab='kasir',cart={},cat='Semua',q='',per='d',pm='cash',paid=0;
+const _n=ds(Date.now()),pv={d:_n,m:_n.slice(0,7),y:_n.slice(0,4)};
+try{const s=localStorage.getItem('kasirku_me');me=db.users.find(u=>u.u==s)||null}catch(e){}
+const tabs=()=>me.role=='admin'?['kasir','produk','laporan','cash','akun']:['kasir','laporan','akun'];
+function toast(m){const e=document.createElement('div');e.className='tg';e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),2200)}
+function sheet(h){closeS();const e=document.createElement('div');e.className='ov';e.id='sh';e.onclick=ev=>{if(ev.target==e)closeS()};e.innerHTML=`<div class="sheet">${h}</div>`;document.body.append(e)}
+function closeS(){const e=$('#sh');if(e)e.remove()}
+
+/* ---------- Login ---------- */
+function loginH(){return`<div class="lg"><h1>KasirKu</h1><p class="mut" style="margin:0 0 24px">Masuk untuk mulai berjualan.</p>
+<input id="lu" placeholder="Username" autocapitalize="none"><input id="lp" type="password" placeholder="Kata sandi" onkeydown="if(event.key=='Enter')login()">
+<button class="btn" onclick="login()">Masuk</button>
+<p class="mut" style="margin-top:18px">Akun contoh: <b>admin / admin123</b> atau <b>kasir / kasir123</b>. Ganti kata sandi setelah masuk.</p></div>`}
+function login(){const u=db.users.find(x=>x.u==$('#lu').value.trim()&&x.p==$('#lp').value);if(!u)return toast('Username atau kata sandi salah');me=u;tab='kasir';try{localStorage.setItem('kasirku_me',u.u)}catch(e){}render()}
+function logout(){me=null;cart={};try{localStorage.removeItem('kasirku_me')}catch(e){}render()}
+
+/* ---------- Kasir ---------- */
+const cnt=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+const tot=()=>Object.entries(cart).reduce((a,[id,n])=>a+db.products.find(p=>p.id==id).p*n,0);
+function gridH(){const L=db.products.filter(p=>(cat=='Semua'||p.c==cat)&&p.n.toLowerCase().includes(q.toLowerCase()));
+ return L.length?L.map(p=>`<button class="prod" onclick="add(${p.id})">${cart[p.id]?`<span class="bdg">${cart[p.id]}</span>`:''}<span class="e">${EM[p.c]||'📦'}</span><b>${esc(p.n)}</b><span class="mut">Stok ${p.s}</span><span class="pr">${rp(p.p)}</span></button>`).join(''):'<p class="mut">Produk tidak ditemukan.</p>'}
+function rKasir(){const cs=['Semua',...new Set(db.products.map(p=>p.c))];
+ return`<input placeholder="Cari produk" value="${esc(q)}" oninput="q=this.value;$('#grid').innerHTML=gridH()"><div class="chips">${cs.map(c=>`<button class="${c==cat?'on':''}" onclick="cat='${c}';render()">${c}</button>`).join('')}</div><div class="grid" id="grid">${gridH()}</div>`}
+function add(id){const p=db.products.find(x=>x.id==id);if((cart[id]||0)>=p.s)return toast('Stok '+p.n+' habis');cart[id]=(cart[id]||0)+1;render()}
+function chg(id,d){const p=db.products.find(x=>x.id==id),n=(cart[id]||0)+d;if(n>p.s)return toast('Stok tidak cukup');if(n<=0)delete cart[id];else cart[id]=n;render();cartS()}
+function cartS(){if(!cnt())return closeS();sheet(`<h2>Keranjang</h2>${Object.entries(cart).map(([id,n])=>{const p=db.products.find(x=>x.id==id);return`<div class="card row sp"><div><b>${esc(p.n)}</b><div class="mut">${rp(p.p)}</div></div><div class="qty"><button onclick="chg(${id},-1)">−</button><b>${n}</b><button onclick="chg(${id},1)">+</button></div></div>`}).join('')}
+<div class="row sp" style="margin:12px 0"><span>Total</span><span class="big">${rp(tot())}</span></div><button class="btn" onclick="payS()">Bayar</button>`)}
+function payS(){const T=tot(),qk=[...new Set([T,Math.ceil(T/10000)*10000,50000,100000,200000].filter(x=>x>=T))].slice(0,4);
+ sheet(`<h2>Pembayaran</h2><div class="big" style="margin-bottom:10px">${rp(T)}</div>
+<div class="seg"><button class="${pm=='cash'?'on':''}" onclick="pm='cash';payS()">Tunai</button><button class="${pm=='qris'?'on':''}" onclick="pm='qris';payS()">QRIS</button></div>
+${pm=='cash'?`<input id="pd" type="number" inputmode="numeric" placeholder="Uang diterima" value="${paid||''}" oninput="paid=+this.value;upCh()">
+<div class="chips">${qk.map(x=>`<button onclick="paid=${x};payS()">${x==T?'Uang pas':rp(x)}</button>`).join('')}</div>
+<div class="row sp" style="margin-bottom:12px"><span>Kembalian</span><b id="ch">${rp(Math.max(0,paid-T))}</b></div>`
+:`<div class="card" style="text-align:center">${db.set.qris?`<img src="${db.set.qris}" style="max-width:240px;width:100%;border-radius:12px;background:#fff">`:'<p class="mut">Gambar QRIS toko belum diunggah. Admin dapat mengunggahnya di Akun › Pengaturan toko.</p>'}<p class="mut">Minta pelanggan memindai kode, lalu pastikan dana sudah masuk sebelum konfirmasi.</p></div>`}
+<button class="btn" onclick="doPay()">${pm=='cash'?'Terima tunai':'Konfirmasi QRIS diterima'}</button>`)}
+function upCh(){const e=$('#ch');if(e)e.textContent=rp(Math.max(0,paid-tot()))}
+function doPay(){const T=tot();if(pm=='cash'&&paid<T)return toast('Uang kurang '+rp(T-paid));
+ const t=Date.now(),items=Object.entries(cart).map(([id,n])=>{const p=db.products.find(x=>x.id==id);p.s-=n;return{id:p.id,n:p.n,p:p.p,q:n}});
+ const x={id:t,t,items,total:T,method:pm,paid:pm=='cash'?paid:T,change:pm=='cash'?paid-T:0,user:me.name};
+ db.tx.push(x);save();cart={};paid=0;render();rcpS(x,true)}
+const rc=x=>{const d=new Date(x.t);return`<div class="rcp"><div style="text-align:center"><b>${esc(db.set.name)}</b><br>${esc(db.set.addr)}</div><hr>
+${d.toLocaleString('id-ID')}<br>Kasir: ${esc(x.user)}<br>No: ${String(x.id).slice(-8)}<hr>
+${x.items.map(i=>`${esc(i.n)}<div class="l"><span>${i.q} x ${i.p.toLocaleString('id-ID')}</span><span>${(i.q*i.p).toLocaleString('id-ID')}</span></div>`).join('')}<hr>
+<div class="l"><b>TOTAL</b><b>${rp(x.total)}</b></div><div class="l"><span>${x.method=='cash'?'Tunai':'QRIS'}</span><span>${rp(x.paid)}</span></div>${x.method=='cash'?`<div class="l"><span>Kembali</span><span>${rp(x.change)}</span></div>`:''}<hr><div style="text-align:center">${esc(db.set.foot)}</div></div>`};
+function rcpS(x,fresh){sheet(`<h2>${fresh?'Pembayaran berhasil':'Struk'}</h2>${rc(x)}<div class="row" style="margin-top:12px"><button class="btn g" onclick="closeS()">Tutup</button><button class="btn" onclick="prt(${x.id})">Cetak struk</button></div>`)}
+function prt(id){const x=db.tx.find(t=>t.id==id);$('#prt').innerHTML=rc(x);if(window.AndroidPrint)AndroidPrint.print();else window.print()}
+
+/* ---------- Produk ---------- */
+function rProduk(){return`<h2>Produk</h2>${db.products.map(p=>`<div class="card row sp" onclick="pS(${p.id})"><div><b>${EM[p.c]||'📦'} ${esc(p.n)}</b><div class="mut">${p.c} · stok <span class="${p.s<10?'dn':''}">${p.s}</span></div></div><b>${rp(p.p)}</b></div>`).join('')}`}
+function pS(id){const p=db.products.find(x=>x.id==id)||{n:'',c:'Makanan',p:'',s:''};
+ sheet(`<h2>${id?'Ubah produk':'Produk baru'}</h2><input id="pn" placeholder="Nama produk" value="${esc(p.n)}"><select id="pc">${['Minuman','Makanan','Snack','Lainnya'].map(c=>`<option ${c==p.c?'selected':''}>${c}</option>`).join('')}</select><input id="pp" type="number" placeholder="Harga" value="${p.p}"><input id="ps" type="number" placeholder="Stok" value="${p.s}">
+<button class="btn" onclick="pSave(${id||0})">Simpan</button>${id?`<button class="btn r" style="margin-top:8px" onclick="pDel(${id})">Hapus produk</button>`:''}`)}
+function pSave(id){const n=$('#pn').value.trim(),pr=+$('#pp').value,s=+$('#ps').value;if(!n||pr<=0||s<0)return toast('Lengkapi nama, harga, dan stok');
+ if(id){Object.assign(db.products.find(x=>x.id==id),{n,c:$('#pc').value,p:pr,s})}else db.products.push({id:Date.now(),n,c:$('#pc').value,p:pr,s});save();closeS();render()}
+function pDel(id){if(!confirm('Hapus produk ini?'))return;db.products=db.products.filter(x=>x.id!=id);delete cart[id];save();closeS();render()}
+
+/* ---------- Laporan ---------- */
+const inP=(t,k)=>{const s=ds(t);return k=='d'?s==pv.d:k=='m'?s.slice(0,7)==pv.m:s.slice(0,4)==String(pv.y)};
+function bars(v,lb,step){const W=340,H=120,m=Math.max(...v,1),w=W/v.length;
+ return`<svg viewBox="0 0 ${W} ${H+14}" width="100%">${v.map((x,i)=>`<rect class="bar" x="${i*w+1}" y="${H-x/m*H}" width="${Math.max(w-2,2)}" height="${x/m*H}" rx="2"/>${i%step==0?`<text class="lbl" x="${i*w+w/2}" y="${H+11}" text-anchor="middle">${lb[i]}</text>`:''}`).join('')}</svg>`}
+function rLap(){const L=db.tx.filter(x=>inP(x.t,per)).sort((a,b)=>b.t-a.t),S=L.reduce((a,x)=>a+x.total,0),C=L.filter(x=>x.method=='cash').reduce((a,x)=>a+x.total,0),I=L.reduce((a,x)=>a+x.items.reduce((b,i)=>b+i.q,0),0);
+ const n=per=='d'?24:per=='m'?new Date(+pv.m.slice(0,4),+pv.m.slice(5),0).getDate():12,v=Array(n).fill(0);
+ L.forEach(x=>{const d=new Date(x.t);v[per=='d'?d.getHours():per=='m'?d.getDate()-1:d.getMonth()]+=x.total});
+ const lb=per=='y'?MN:v.map((_,i)=>per=='d'?i:i+1),tp={};L.forEach(x=>x.items.forEach(i=>tp[i.n]=(tp[i.n]||0)+i.q));
+ const top=Object.entries(tp).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ return`<h2>Laporan penjualan</h2><div class="seg">${[['d','Harian'],['m','Bulanan'],['y','Tahunan']].map(([k,l])=>`<button class="${per==k?'on':''}" onclick="per='${k}';render()">${l}</button>`).join('')}</div>
+<input type="${per=='d'?'date':per=='m'?'month':'number'}" value="${pv[per]}" onchange="if(this.value){pv[per]=this.value;render()}">
+<div class="stats"><div class="card"><div class="mut">Omzet</div><div class="big">${rp(S)}</div></div><div class="card"><div class="mut">Transaksi</div><div class="big">${L.length}</div></div><div class="card"><div class="mut">Tunai</div><b>${rp(C)}</b></div><div class="card"><div class="mut">QRIS</div><b>${rp(S-C)}</b></div></div>
+<div class="card"><h3>Omzet per ${per=='d'?'jam':per=='m'?'hari':'bulan'}</h3>${bars(v,lb,per=='d'?3:per=='m'?4:1)}</div>
+<div class="card"><h3>Produk terlaris · ${I} item terjual</h3>${top.length?top.map(([a,b])=>`<div class="row sp"><span>${esc(a)}</span><b>${b}</b></div>`).join(''):'<span class="mut">Belum ada penjualan pada periode ini.</span>'}</div>
+<h3>Transaksi</h3>${L.slice(0,40).map(x=>`<div class="card row sp" onclick="rcpS(db.tx.find(t=>t.id==${x.id}))"><div><b>${new Date(x.t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</b> <span class="mut">${ds(x.t)} · ${x.method=='cash'?'Tunai':'QRIS'}</span></div><b>${rp(x.total)}</b></div>`).join('')||'<p class="mut">Tidak ada transaksi.</p>'}`}
+
+/* ---------- Cash flow ---------- */
+function cfData(){const y=String(pv.y),r=MN.map(()=>({i:0,o:0}));
+ db.tx.filter(x=>ds(x.t).slice(0,4)==y).forEach(x=>r[new Date(x.t).getMonth()].i+=x.total);
+ db.cf.filter(x=>ds(x.t).slice(0,4)==y).forEach(x=>r[new Date(x.t).getMonth()][x.type=='in'?'i':'o']+=x.amt);return r}
+function rCash(){const r=cfData(),I=r.reduce((a,x)=>a+x.i,0),O=r.reduce((a,x)=>a+x.o,0),W=340,H=110,m=Math.max(...r.map(x=>Math.max(x.i,x.o)),1);
+ let c=0;const cum=r.map(x=>c+=x.i-x.o),cmax=Math.max(...cum.map(Math.abs),1),w=W/12;
+ const cur=String(pv.y)==_n.slice(0,4)?new Date().getMonth():11,a=r[cur].i-r[cur].o,b=cur?r[cur-1].i-r[cur-1].o:0;
+ const ins=cur&&b?`Kas bersih ${MN[cur]} ${a>=b?'naik':'turun'} ${Math.abs(Math.round((a-b)/Math.abs(b)*100))}% dibanding ${MN[cur-1]} (${rp(a)} vs ${rp(b)}).`:`Kas bersih ${MN[cur]}: ${rp(a)}.`;
+ const L=db.cf.filter(x=>ds(x.t).slice(0,4)==String(pv.y)).sort((a,b)=>b.t-a.t);
+ return`<h2>Cash flow</h2><input type="number" value="${pv.y}" onchange="if(this.value){pv.y=this.value;render()}">
+<div class="stats"><div class="card"><div class="mut">Kas masuk</div><b class="up">${rp(I)}</b></div><div class="card"><div class="mut">Kas keluar</div><b class="dn">${rp(O)}</b></div></div>
+<div class="card"><div class="mut">Saldo bersih ${pv.y}</div><div class="big ${I>=O?'up':'dn'}">${rp(I-O)}</div><p class="mut" style="margin:6px 0 0">${ins}</p></div>
+<div class="card"><h3>Masuk vs keluar per bulan</h3><svg viewBox="0 0 ${W} ${H+14}" width="100%">${r.map((x,i)=>`<rect class="bar" x="${i*w+2}" y="${H-x.i/m*H}" width="${w/2-2}" height="${x.i/m*H}" rx="2"/><rect class="bar2" x="${i*w+w/2}" y="${H-x.o/m*H}" width="${w/2-2}" height="${x.o/m*H}" rx="2"/><text class="lbl" x="${i*w+w/2}" y="${H+11}" text-anchor="middle">${MN[i]}</text>`).join('')}</svg><div class="mut">Hijau tosca = masuk · kuning = keluar</div></div>
+<div class="card"><h3>Tren saldo kumulatif</h3><svg viewBox="0 0 ${W} 100" width="100%"><line x1="0" x2="${W}" y1="50" y2="50" stroke="var(--line)"/><polyline fill="none" stroke="var(--pri)" stroke-width="3" stroke-linejoin="round" points="${cum.map((x,i)=>`${i*w+w/2},${50-x/cmax*45}`).join(' ')}"/></svg></div>
+<h3>Catatan kas manual</h3>${L.map(x=>`<div class="card row sp"><div><b>${esc(x.note)}</b><div class="mut">${ds(x.t)}</div></div><div class="row"><b class="${x.type=='in'?'up':'dn'}">${x.type=='in'?'+':'-'}${rp(x.amt)}</b><button class="chip" onclick="cfDel(${x.id})">✕</button></div></div>`).join('')||'<p class="mut">Belum ada catatan.</p>'}`}
+function cfS(){sheet(`<h2>Catat kas</h2><select id="ct"><option value="out">Kas keluar (biaya)</option><option value="in">Kas masuk (non-penjualan)</option></select><input id="cn" placeholder="Keterangan, mis. Bayar listrik"><input id="ca" type="number" placeholder="Jumlah"><input id="cd" type="date" value="${_n}"><button class="btn" onclick="cfAdd()">Simpan</button>`)}
+function cfAdd(){const n=$('#cn').value.trim(),a=+$('#ca').value;if(!n||a<=0)return toast('Isi keterangan dan jumlah');const t=new Date($('#cd').value+'T12:00:00').getTime()||Date.now();db.cf.push({id:Date.now(),t,type:$('#ct').value,note:n,amt:a});save();closeS();render()}
+function cfDel(id){if(confirm('Hapus catatan ini?')){db.cf=db.cf.filter(x=>x.id!=id);save();render()}}
+
+/* ---------- Akun & pengaturan ---------- */
+function rAkun(){const ad=me.role=='admin';
+ return`<h2>Akun</h2><div class="card row sp"><div><b>${esc(me.name)}</b><div class="mut">Peran: ${me.role}</div></div><button class="chip" onclick="pwS()">Ganti sandi</button></div>
+${ad?`<div class="card"><h3>Pengaturan toko</h3><input id="sn" value="${esc(db.set.name)}" placeholder="Nama toko"><input id="sa" value="${esc(db.set.addr)}" placeholder="Alamat"><input id="sf" value="${esc(db.set.foot)}" placeholder="Pesan di bawah struk">
+<label class="mut">Gambar QRIS toko</label><input type="file" accept="image/*" onchange="upQ(this)">${db.set.qris?'<p class="mut">QRIS sudah tersimpan.</p>':''}<button class="btn" onclick="setSave()">Simpan pengaturan</button></div>
+<div class="card"><h3>Pengguna</h3>${db.users.map(u=>`<div class="row sp" style="margin-bottom:8px"><span>${esc(u.name)} <span class="mut">(${esc(u.u)} · ${u.role})</span></span>${u.u!=me.u?`<button class="chip" onclick="uDel('${esc(u.u)}')">Hapus</button>`:''}</div>`).join('')}<button class="btn g" onclick="uS()">Tambah pengguna</button></div>
+<div class="card"><h3>Data</h3><button class="btn g" onclick="resetD()">Hapus semua data &amp; mulai kosong</button></div>`:''}
+<button class="btn r" onclick="logout()">Keluar</button>`}
+function setSave(){Object.assign(db.set,{name:$('#sn').value,addr:$('#sa').value,foot:$('#sf').value});save();toast('Tersimpan')}
+function upQ(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,500/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);db.set.qris=c.toDataURL('image/jpeg',.85);save();render();toast('QRIS tersimpan')};i.src=r.result};r.readAsDataURL(f)}
+function uS(){sheet(`<h2>Pengguna baru</h2><input id="un" placeholder="Nama"><input id="uu" placeholder="Username" autocapitalize="none"><input id="up" type="password" placeholder="Kata sandi"><select id="ur"><option value="kasir">Kasir</option><option value="admin">Admin</option></select><button class="btn" onclick="uAdd()">Simpan</button>`)}
+function uAdd(){const n=$('#un').value.trim(),u=$('#uu').value.trim(),p=$('#up').value;if(!n||!u||p.length<4)return toast('Lengkapi data, sandi min. 4 karakter');if(db.users.some(x=>x.u==u))return toast('Username sudah dipakai');db.users.push({u,p,name:n,role:$('#ur').value});save();closeS();render()}
+function uDel(u){if(confirm('Hapus pengguna '+u+'?')){db.users=db.users.filter(x=>x.u!=u);save();render()}}
+function pwS(){sheet(`<h2>Ganti kata sandi</h2><input id="np" type="password" placeholder="Sandi baru (min. 4 karakter)"><button class="btn" onclick="if($('#np').value.length<4)return toast('Terlalu pendek');me.p=$('#np').value;save();closeS();toast('Sandi diganti')">Simpan</button>`)}
+function resetD(){if(confirm('Semua produk, transaksi, dan catatan kas akan dihapus. Lanjutkan?')){db.products=[];db.tx=[];db.cf=[];save();render()}}
+
+/* ---------- Render ---------- */
+function fab(){if(tab=='kasir'&&cnt())return`<button class="fab" onclick="cartS()">${ic('kasir')} ${cnt()} item · ${rp(tot())}</button>`;
+ if(tab=='produk')return`<button class="fab" onclick="pS(0)">${ic('plus')} Produk</button>`;
+ if(tab=='cash')return`<button class="fab" onclick="cfS()">${ic('plus')} Catat kas</button>`;return''}
+function render(){if(!me){$('#app').innerHTML=loginH();return}
+ if(!tabs().includes(tab))tab='kasir';
+ $('#app').innerHTML=`<header><div><b>${esc(db.set.name)}</b><small>${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}</small></div><span class="chip">${esc(me.name)}</span></header><main>${{kasir:rKasir,produk:rProduk,laporan:rLap,cash:rCash,akun:rAkun}[tab]()}</main>${fab()}<nav class="dock">${tabs().map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';render()">${ic(t)}${LBL[t]}</button>`).join('')}</nav>`}
+render();
+</script>
+</body>
+</html>
